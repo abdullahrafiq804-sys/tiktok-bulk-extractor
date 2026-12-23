@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok Bulk Extractor</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172033;background:#f4f6fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1080px;margin:34px auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 6px}.sub{color:#667085;font-size:14px}
+.pill{background:#e8f7ef;color:#167447;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.card{background:white;border:1px solid #e4e8f0;border-radius:16px;padding:20px;box-shadow:0 5px 20px #182b4d08}
+h2{font-size:16px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 7px}
+textarea,input,select{width:100%;border:1px solid #d7deea;border-radius:9px;padding:12px;font:inherit;background:#fff}
+textarea{height:240px;resize:vertical;font-family:Consolas,monospace;font-size:13px}
+.row{display:flex;gap:12px;align-items:center}.row>*{flex:1}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}
+.primary{background:#202b45;color:white;width:100%;margin-top:15px}.secondary{background:#edf1f7;color:#25324a}
+button:disabled{opacity:.45;cursor:not-allowed}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.metric{background:#f6f8fc;padding:12px;border-radius:10px}.metric b{display:block;font-size:20px}.metric span{font-size:11px;color:#667085}
+.notice{background:#fff8e8;border:1px solid #f2dfaa;color:#735315;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:15px}
+.status{font-size:13px;color:#536078;margin-top:12px;min-height:18px}
+.tablewrap{overflow:auto;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #edf0f5}th{background:#f7f8fb;color:#536078}
+.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
+small{color:#7a8496}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{align-items:flex-start;gap:10px;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1> TikTok Bulk Extractor</h1><div class="sub">Bulk profile input · video metrics · spreadsheet export</div></div><span class="pill">FREE FRONT-END</span></header>
+<div class="grid">
+<section class="card">
+<h2>1. Add TikTok profile URLs</h2>
+<label for="urls">One public profile URL per line</label>
+<textarea id="urls" placeholder="https://www.tiktok.com/@creator1&#10;https://www.tiktok.com/@creator2"></textarea>
+<div class="row">
+<div><label for="limit">Latest videos per profile</label><select id="limit"><option>8</option><option>10</option><option>20</option><option>30</option></select></div>
+<div><label for="format">Export format</label><select id="format"><option value="csv">CSV</option><option value="xlsx">Excel (.xlsx) — requires backend</option></select></div>
+</div>
+<button class="primary" id="start">Start extraction</button>
+<div class="status" id="status">Ready. Add profile URLs to prepare a job.</div>
+<div class="notice"><b>Extraction backend not connected.</b> This starter website can validate and prepare bulk jobs, but it cannot fetch TikTok metrics yet. A permitted data provider or a server-side extractor must be connected before Start can collect live data. This page does not bypass TikTok login, CAPTCHA, or access restrictions.</div>
+</section>
+<aside class="card">
+<h2>2. Job overview</h2>
+<div class="metrics">
+<div class="metric"><b id="profiles">0</b><span>PROFILES</span></div>
+<div class="metric"><b id="videos">0</b><span>EXPECTED VIDEOS</span></div>
+<div class="metric"><b id="done">0</b><span>COLLECTED</span></div>
+</div>
+<label>Included fields</label>
+<div class="sub" style="line-height:1.9">✓ Profile URL<br>✓ Video URL<br>✓ Views<br>✓ Comments count<br>✓ Likes<br>✓ Shares<br>✓ Upload date</div>
+<div class="notice">Free hosting can serve this page, but reliable bulk extraction may still require compute or a data source. Free tiers have limits and TikTok may restrict automated requests.</div>
+</aside>
+</div>
+<section class="card" style="margin-top:18px">
+<div class="row"><h2 style="margin:0">3. Results preview</h2><small id="count">0 rows</small></div>
+<div class="tablewrap"><table><thead><tr><th>Profile URL</th><th>Video URL</th><th>Views</th><th>Comments</th><th>Likes</th><th>Shares</th></tr></thead><tbody id="results"><tr><td colspan="6"><small>No results yet. Connect an extraction backend to populate this table.</small></td></tr></tbody></table></div>
+<div class="actions"><button class="secondary" id="downloadTemplate">Download CSV template</button><button class="secondary" id="copyUrls">Copy valid URLs</button></div>
+</section>
+<p class="sub" style="margin:16px 2px">This is a deployable front-end starter, not a live scraper. Only collect public data you are authorized to access and respect platform terms.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function validUrls(){return [...new Set($('urls').value.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^https?:\/\/(www\.)?tiktok\.com\/@[A-Za-z0-9._-]+\/?$/i.test(x)))];}
+function update(){const n=validUrls().length;$('profiles').textContent=n;$('videos').textContent=n*Number($('limit').value);$('status').textContent=n?`${n} valid profile URL(s) ready. Live extraction needs a connected backend.`:'Paste public TikTok profile URLs, one per line.';}
+$('urls').addEventListener('input',update);$('limit').addEventListener('change',update);
+$('start').addEventListener('click',()=>{const urls=validUrls();if(!urls.length){$('status').textContent='No valid profile URLs found. Check that each URL looks like https://www.tiktok.com/@username';return;}$('status').textContent=`Job prepared for ${urls.length} profile(s), up to ${urls.length*Number($('limit').value)} videos. No data was fetched because the extraction backend is not connected.`;});
+$('downloadTemplate').addEventListener('click',()=>{const rows=[['TikTok Profile URL','Video URL','Views','Comments','Likes','Shares','Upload Date'],...validUrls().map(u=>[u,'','','','','',''])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='tiktok_bulk_extractor_template.csv';a.click();URL.revokeObjectURL(a.href);});
+$('copyUrls').addEventListener('click',async()=>{const u=validUrls();try{await navigator.clipboard.writeText(u.join('\n'));$('status').textContent=`Copied ${u.length} valid URL(s).`;}catch(e){$('status').textContent='Clipboard permission unavailable in this browser.';}});
+update();
+</script>
+</body></html>
